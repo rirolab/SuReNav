@@ -1,0 +1,64 @@
+# Single unified environment for every stage of the pipeline
+# (data gathering / data processing / training / evaluation).
+#
+# Usage:
+#   conda create -n constrelax python=3.10 && conda activate constrelax
+#   # 1. Install PyTorch + PyG matching your CUDA (see block at the bottom)
+#   # 2. pip install -r requirements.txt
+
+# --- Scientific stack ---------------------------------------------------------
+numpy==1.24.0
+scipy==1.15.3
+networkx==3.4.2
+scikit-image==0.25.2
+scikit-learn==1.7.0
+matplotlib==3.10.3
+opencv-python==4.11.0.86
+pillow==11.2.1
+imageio==2.37.0
+tifffile==2025.5.10
+tqdm==4.67.1
+joblib==1.5.1
+
+# --- Geometry / pathfinding / segmentation -----------------------------------
+pyastar2d==1.0.6
+fast-slic==0.4.0
+
+# --- Interactive collection + simulation runtime -----------------------------
+gymnasium
+pygame
+
+# --- Human-likeness metrics --------------------------------------------------
+similaritymeasures
+fastdtw
+
+# --- Training (GraphGPS + differentiable A*) ---------------------------------
+pytorch-lightning==2.2.2
+torchmetrics==0.11.4
+yacs==0.1.8
+ogb==1.3.6
+tensorboardX==2.6.4
+einops==0.8.1
+performer-pytorch==1.1.4
+wandb                   # optional; enable via model/configs/constrelax.yaml
+
+# --- Plumbing ----------------------------------------------------------------
+contourpy==1.3.2
+cycler==0.12.1
+fonttools==4.58.4
+kiwisolver==1.4.8
+lazy_loader==0.4
+packaging==25.0
+pyparsing==3.2.3
+python-dateutil==2.9.0.post0
+six==1.17.0
+threadpoolctl==3.6.0
+
+# --- PyTorch + PyG (install separately, BEFORE the above) --------------------
+# Pick the CUDA toolkit you have. The reference checkpoint was trained on CUDA 11.7:
+#
+#   pip install torch==1.13.1+cu117 torchvision==0.14.1+cu117 torchaudio==0.13.1 \
+#       --extra-index-url https://download.pytorch.org/whl/cu117
+#   pip install pyg-lib torch-scatter torch-sparse torch-cluster torch-spline-conv \
+#       -f https://data.pyg.org/whl/torch-1.13.1+cu117.html
+#   pip install torch_geometric==2.2.0

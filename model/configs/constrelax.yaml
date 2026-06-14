@@ -1,0 +1,68 @@
+out_dir: results_test
+metric_best: f1_c
+wandb:
+  use: False
+  # Re-enable for debugging by flipping `use: True` and filling in the project:
+  # entity: my-entity
+  # project: surenav-constrelax
+  # name: my-run-name
+dataset:
+  format: PyG-ConstRelax
+  # Directory containing ConstRelax/{processed_maps,collected,split.json}.
+  # Override to match your local raw-data layout.
+  dir: ./data
+  # Where to write the processed `.pt` cache. Relative paths resolve against the
+  # process working directory (i.e. wherever you run `python main.py` from).
+  # Default keeps the cache co-located with the training code under model/.
+  processed_dir: ./data/ConstRelax/processed
+  constrelax_margin_px: 300
+  name: constrelax
+  task: graph
+  task_type: classification_path
+  transductive: False
+  node_encoder: True
+  node_encoder_name: VOCNode
+  node_encoder_bn: False
+  edge_encoder: True
+  edge_encoder_name: VOCEdge
+  edge_encoder_bn: False
+posenc_LapPE:
+  enable: False
+train:
+  mode: custom
+  batch_size: 48
+  enable_ckpt: True
+  eval_period: 1
+  ckpt_period: 10
+  ckpt_best: True
+  ckpt_clean: False
+model:
+  type: GPSAstarModel
+  loss_fun: astar_relax_fpfn
+gt:
+  layer_type: CustomGatedGCN+Transformer
+  layers: 2
+  n_heads: 4
+  dim_hidden: 96
+  dropout: 0.0
+  attn_dropout: 0.5
+  layer_norm: False
+  batch_norm: True
+gnn:
+  head: inductive_node
+  layers_pre_mp: 0
+  layers_post_mp: 3
+  dim_inner: 96
+  batchnorm: True
+  act: relu
+  dropout: 0.0
+  agg: mean
+  normalize_adj: False
+optim:
+  clip_grad_norm: False
+  optimizer: adamW
+  weight_decay: 0.0
+  base_lr: 0.0001
+  max_epoch: 500
+  scheduler: cosine_with_warmup
+  num_warmup_epochs: 0
