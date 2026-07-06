@@ -22,8 +22,9 @@ Usage:
         --out_sem           processed_maps/<map>_aug.npy \\
         --out_mask          processed_maps/<map>_aug_mask.npy
 
-Trajectory file format: one ``x,y`` pair per line (comma-separated). Files are
-read in numeric order — ``1.txt``, ``2.txt``, ... — up to ``--n_trajectories``.
+Trajectory file format: one ``x,y`` pair per line. Tab/space-separated
+``x y`` lines are also accepted. Files are read in numeric order — ``1.txt``,
+``2.txt``, ... — up to ``--n_trajectories``.
 
 start_goal file format: one ``sx,sy,gx,gy`` per line.
 """
@@ -48,14 +49,22 @@ TRAVERSABLE_LABELS = frozenset({
 
 
 def _load_trajectory(path: str) -> np.ndarray:
-    """Load a trajectory text file containing ``x,y`` lines into an (N, 2) array of (x, y)."""
+    """Load ``x,y`` or whitespace-separated ``x y`` lines into an (N, 2) array."""
     out = []
     with open(path, "r") as f:
-        for line in f:
+        for lineno, line in enumerate(f, start=1):
             line = line.strip()
             if not line:
                 continue
-            x, y = line.split(",")
+            if "," in line:
+                parts = [p.strip() for p in line.split(",")]
+            else:
+                parts = line.split()
+            if len(parts) != 2:
+                raise ValueError(
+                    f"Invalid trajectory line in {path}:{lineno}: expected `x,y` or `x y`, got {line!r}"
+                )
+            x, y = parts
             out.append((int(x), int(y)))
     return np.asarray(out, dtype=np.int32)
 
@@ -158,7 +167,7 @@ def main():
     ap.add_argument("--sem", required=True, help="Input semantic .npy")
     ap.add_argument("--sp_map", required=True, help="Superpixel .npy (region IDs)")
     ap.add_argument("--trajectories_dir", required=True,
-                    help="Directory containing trajectory text files (one `x,y` per line).")
+                    help="Directory containing trajectory text files (`x,y` or whitespace-separated `x y`).")
     ap.add_argument("--trajectory_pattern", default="{i}.txt",
                     help="Filename pattern; ``{i}`` is the 1-based index (default: `{i}.txt`).")
     ap.add_argument("--n_trajectories", type=int, default=100,
